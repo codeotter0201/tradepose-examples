@@ -28,7 +28,8 @@ playbook/strategies/*.py ──► Experiment.preview() ──► Experiment.run
 - [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 for you if needed)
 - Git
 - A TradePose API key for the remote backtest: sign up at
-  [dashboard.tradepose.com](https://dashboard.tradepose.com) and create a key there.
+  [app.tradepose.com](https://app.tradepose.com/sign-up), then create a key on the
+  [API keys](https://app.tradepose.com/dashboard/api-keys) page.
   The local preview steps work without one.
 
 ## Quick start
