@@ -128,8 +128,8 @@ workflow, not the strategy.
 | `recipe_name`, `policy_label`, `stop_loss_multiple`, `take_profit_multiple`, … | Which strategy and exit policy produced the row. |
 | `run_id`, `definition_ref`, `workload_ref`, … | Evidence that ties each row to the exact Run and compiled definition. |
 
-The full column order and dtypes are in `docs/RESULTS.md`, shipped inside the
-`tradepose_client` package.
+Every column group is described in [docs/results.md](docs/results.md); the full dtype
+contract is in `docs/RESULTS.md`, shipped inside the `tradepose_client` package.
 
 ### Reopen a saved Run
 
@@ -177,6 +177,7 @@ study could rule out.
 | `scripts/download_trades.py` | List saved Runs, or reopen one by Run ID and write its trades again. |
 | `scripts/plot_equity.py` | Cumulative pnl chart from a trades file. |
 | `sample/trades.parquet` | Trades from a real 2024 run of `rsi_reversion`. |
+| `docs/` | [Reference guides](docs/README.md): strategy authoring, the Python API, trades columns, CLI and configuration, limitations. |
 | `docs/images/` | Screenshots used in this README and the `tradepose-client` PyPI page. |
 | `.github/workflows/check.yml` | Key-free CI: `tradepose doctor`, `strategy check`, and a local preview of every strategy. |
 
