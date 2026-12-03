@@ -157,7 +157,7 @@ uv run python scripts/download_trades.py <RUN_ID> --output output/my_run.parquet
 | `scripts/download_trades.py` | List saved Runs, or reopen one by Run ID and write its trades again. |
 | `scripts/plot_equity.py` | Cumulative pnl chart from a trades file. |
 | `sample/trades.parquet` | Trades from a real 2024 run of `rsi_reversion`. |
-| `docs/images/` | The screenshots in this README. |
+| `docs/images/` | Screenshots used in this README and the `tradepose-client` PyPI page. |
 | `.github/workflows/check.yml` | Key-free CI: `tradepose doctor`, `strategy check`, and a local preview of every strategy. |
 
 Versions are pinned in `pyproject.toml` and `uv.lock`; update both together when moving
