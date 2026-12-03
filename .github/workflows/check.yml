@@ -1,0 +1,31 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  local-preview:
+    # Everything here runs locally: no API key, no remote backtest.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run tradepose doctor
+      - name: Check committed strategies
+        run: |
+          for strategy in rsi_reversion sma_crossover multi_timeframe; do
+            uv run tradepose strategy check "$strategy"
+          done
+      - name: Build and preview an Experiment per strategy
+        run: |
+          for strategy in rsi_reversion sma_crossover multi_timeframe; do
+            uv run python scripts/run_backtest.py --preview-only --strategy "$strategy"
+          done
+      - name: Read the committed sample trades
+        run: uv run python -c "import polars as pl; print(pl.read_parquet('sample/trades.parquet'))"

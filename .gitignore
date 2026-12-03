@@ -1,0 +1,18 @@
+# >>> tradepose managed >>>
+.env
+.tradepose/state.sqlite3
+.tradepose/state.sqlite3-*
+.tradepose/*.lock
+.tradepose/instruments/
+.tradepose/generated/
+results/*
+!results/.gitignore
+!results/runs/
+!results/.partial/
+# <<< tradepose managed <<<
+
+# Local outputs and environment
+.venv/
+.env.local
+output/
+__pycache__/
