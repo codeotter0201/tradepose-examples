@@ -1,126 +1,120 @@
 # TradePose examples
 
 Runnable examples for [`tradepose-client`](https://pypi.org/project/tradepose-client/):
-write a strategy in Python, backtest it on the TradePose cloud, and get every trade
-back as a Polars DataFrame / Parquet file.
+write a strategy in Python, backtest it on TradePose, and get every trade back as a
+Polars DataFrame / Parquet file. Four steps take you from sign-up to a trades table and
+an equity curve.
 
 ```text
-playbook/strategies/*.py ──► Experiment.preview() ──► Experiment.run() ──► run.wait() ──► result.trades()
-   (your strategy code)        (local compile,          (remote backtest     (poll until     (Polars DataFrame
-                                no network)              on TradePose)        complete)       → trades.parquet)
+playbook/strategies/*.py ──► preview (local) ──► run (TradePose) ──► trades.parquet ──► chart
 ```
 
 > **Alpha.** TradePose is in Alpha. APIs, result columns and service limits can change
 > between releases. There is no paid plan today.
 
-## What is in this repository
+## 1. Create an account and an API key
 
-| Path | Purpose |
-| --- | --- |
-| `playbook/strategies/` | Three strategies generated from the SDK's built-in templates: `rsi_reversion`, `sma_crossover`, `multi_timeframe`. |
-| `scripts/run_backtest.py` | Build an Experiment in code → preview → run → wait → save → write `trades.parquet`. |
-| `scripts/download_trades.py` | List saved Runs, or reopen one by Run ID and write its trades again (no new work is submitted). |
-| `sample/trades.parquet` | Trades from a real run of `rsi_reversion` on 2024, so you can look at the output without an API key. |
-| `.github/workflows/check.yml` | Key-free CI: `tradepose doctor`, `strategy check`, and a local preview of every strategy. |
+Sign up at [app.tradepose.com](https://app.tradepose.com/sign-up) with GitHub, Google or
+email.
 
-## Prerequisites
+<img src="https://raw.githubusercontent.com/codeotter0201/tradepose-examples/e6bac0262a9b0e3898f47a89b4e210aa7c9a13f6/docs/images/01-sign-up.png" alt="TradePose sign-up form with GitHub, Google and email options" width="420">
 
-- [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 for you if needed)
-- Git
-- A TradePose API key for the remote backtest: sign up at
-  [app.tradepose.com](https://app.tradepose.com/sign-up), then create a key on the
-  [API keys](https://app.tradepose.com/dashboard/api-keys) page.
-  The local preview steps work without one.
+Open **API Keys** in the dashboard
+([app.tradepose.com/dashboard/api-keys](https://app.tradepose.com/dashboard/api-keys)),
+choose **Create New Key**, give it a name and copy the key. The key is shown once.
 
-## Quick start
+You only need the key for step 4; steps 2 and 3 run locally.
 
-### 1. Clone and install
+## 2. Install and check a strategy locally
+
+Prerequisites: [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 if needed) and Git.
 
 ```bash
 git clone https://github.com/codeotter0201/tradepose-examples.git
 cd tradepose-examples
 uv sync --locked
-```
-
-### 2. Preview locally (no API key)
-
-```bash
+uv run tradepose strategy check rsi_reversion
 uv run python scripts/run_backtest.py --preview-only
 ```
 
-Expected output:
+![Terminal: uv sync, strategy check reports no warnings, and a local preview of one case and one workload](https://raw.githubusercontent.com/codeotter0201/tradepose-examples/e6bac0262a9b0e3898f47a89b4e210aa7c9a13f6/docs/images/03-local-preview.png)
 
-```text
-Preview OK: rsi_reversion, 2024, 1 case(s), 1 workload(s), request 79ddeee8f22f
+`playbook/strategies/` holds three strategies generated from the SDK's built-in
+templates: `rsi_reversion`, `sma_crossover` and `multi_timeframe`. Each is plain Python:
+a typed `StrategyParams` class (instrument, bar frequency, indicator periods) and a
+recipe that declares entries and exits on completed bars. Edit the defaults and run
+`strategy check` again; the preview compiles the backtest request on your machine and
+sends nothing. To start a new strategy from a template:
+
+```bash
+uv run tradepose strategy new my_strategy --template sma-crossover
 ```
 
-The first run recreates the local workspace state in `.tradepose/` (ignored by Git)
-and discovers the committed strategy files. The preview compiles the strategy and the
-backtest request on your machine; nothing is sent.
+## 3. Or let your coding agent write it
 
-### 3. Add your API key
+The client ships agent skills for Claude Code and Codex. Install them into the project,
+then describe the strategy in plain language:
+
+```bash
+uv run tradepose init . --agents claude,codex
+```
+
+![Terminal: tradepose init installs the agent skills, then an agent writes a Donchian breakout strategy, checks it, runs a 2024 backtest and writes 284 trades](https://raw.githubusercontent.com/codeotter0201/tradepose-examples/e6bac0262a9b0e3898f47a89b4e210aa7c9a13f6/docs/images/04-agent.png)
+
+In our test, Claude Code with only the PyPI packages installed wrote a new strategy
+file, passed `strategy check`, previewed, ran the 2024 backtest and saved
+`output/trades.parquet`, using the `tradepose-strategy-authoring`,
+`tradepose-strategy-style`, `tradepose-task-workflow` and `backtest-research-workflow`
+skills. The agent needs the API key in `.env` (step 4) to run the backtest.
+
+The bundled `tradepose-strategy-selection` skill, and the scoring, sizing and notebook
+parts of `backtest-research-workflow`, use the `tradepose-analyzer` package, which is
+not published. Those steps do not work from the PyPI packages.
+
+## 4. Run the backtest and get the trades
+
+Put your key in `.env` (ignored by Git; never commit it):
 
 ```bash
 cp .env.example .env
 ```
-
-Edit `.env` and set `TRADEPOSE_API_KEY`. `.env` is ignored by Git; never commit it.
 
 ```dotenv
 TRADEPOSE_API_KEY=your-key
 TRADEPOSE_SERVER_URL=https://api.tradepose.com
 ```
 
-### 4. Run the backtest and download trades
+Then run the backtest. A 2024 run of `rsi_reversion` takes a few seconds.
 
 ```bash
 uv run python scripts/run_backtest.py
 ```
 
-Expected output (abridged; a 2024 run of `rsi_reversion` takes a few seconds):
+![Terminal: the backtest is submitted, completes, and prints 177 trades before writing output/trades.parquet](https://raw.githubusercontent.com/codeotter0201/tradepose-examples/e6bac0262a9b0e3898f47a89b4e210aa7c9a13f6/docs/images/05-backtest.png)
 
-```text
-Preview OK: rsi_reversion, 2024, 1 case(s), 1 workload(s), request 79ddeee8f22f
-Submitted Run c5a506d9-…; waiting for the result...
-shape: (177, 6)
-┌─────────────────────┬─────────────────────────┬───────────┬─────────────┬────────────┬────────┐
-│ entry_time          ┆ exit_time               ┆ direction ┆ entry_price ┆ exit_price ┆ pnl    │
-╞═════════════════════╪═════════════════════════╪═══════════╪═════════════╪════════════╪════════╡
-│ 2024-01-02 03:00:00 ┆ 2024-01-02 05:15:00 UTC ┆ 1         ┆ 16820.6     ┆ 16828.5    ┆ 7.9    │
-│ …                   ┆ …                       ┆ …         ┆ …           ┆ …          ┆ …      │
-└─────────────────────┴─────────────────────────┴───────────┴─────────────┴────────────┴────────┘
-Wrote 177 trades to output/trades.parquet
-Run ID: c5a506d9-…
-```
+One row per trade. The first rows of the committed sample,
+[`sample/trades.parquet`](sample/trades.parquet):
 
-Options: `--strategy sma_crossover`, `--year 2023`, `--output path.parquet`,
-`--timeout 600`. Run `uv run python scripts/run_backtest.py --help` for the list.
+| entry_time (UTC) | exit_time (UTC) | direction | entry_price | exit_price | pnl | mae | mfe |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2024-01-02 03:00 | 2024-01-02 05:15 | 1 | 16820.6 | 16828.5 | 7.9 | 6.2 | 4.5 |
+| 2024-01-02 11:00 | 2024-01-03 06:30 | 1 | 16785.7 | 16536.7 | -249.0 | 334.5 | 5.5 |
+| 2024-01-03 09:15 | 2024-01-03 19:30 | 1 | 16491.1 | 16444.5 | -46.6 | 132.5 | 12.9 |
+| 2024-01-04 13:15 | 2024-01-04 15:15 | 1 | 16336.9 | 16359.2 | 22.3 | 57.8 | 13.0 |
+| 2024-01-05 06:30 | 2024-01-05 13:30 | 1 | 16261.3 | 16246.8 | -14.5 | 51.8 | 18.2 |
 
-### 5. Reopen a saved Run later
-
-`run_backtest.py` saves each Run in this checkout's local state. List and reopen them:
+Plot the cumulative pnl from the trades alone:
 
 ```bash
-uv run python scripts/download_trades.py
+uv run python scripts/plot_equity.py output/trades.parquet --output output/equity.png
 ```
 
-```bash
-uv run python scripts/download_trades.py <RUN_ID> --output output/my_run.parquet
-```
+![Cumulative pnl of the rsi_reversion template on PEPPERSTONE:NAS100 15-minute bars in 2024: 176 closed trades, 66% win rate, -1,137 points](https://raw.githubusercontent.com/codeotter0201/tradepose-examples/e6bac0262a9b0e3898f47a89b4e210aa7c9a13f6/docs/images/06-equity.png)
 
-Saved Runs live in `.tradepose/state.sqlite3`, which is not committed, so a Run ID can
-be reopened only in the checkout that created it.
+The templates run with their default parameters and are not tuned; the point is the
+workflow, not the strategy.
 
-## Reading the trades
-
-```python
-import polars as pl
-
-trades = pl.read_parquet("sample/trades.parquet")
-print(trades.select("entry_time", "exit_time", "direction", "entry_price", "exit_price", "pnl"))
-```
-
-One row per trade. The columns you will use first:
+### Columns you will use first
 
 | Column | Meaning |
 | --- | --- |
@@ -134,41 +128,41 @@ One row per trade. The columns you will use first:
 | `recipe_name`, `policy_label`, `stop_loss_multiple`, `take_profit_multiple`, … | Which strategy and exit policy produced the row. |
 | `run_id`, `definition_ref`, `workload_ref`, … | Evidence that ties each row to the exact Run and compiled definition. |
 
-The full column order and dtypes are documented in the client's
-[`docs/RESULTS.md`](https://pypi.org/project/tradepose-client/), shipped inside the
+The full column order and dtypes are in `docs/RESULTS.md`, shipped inside the
 `tradepose_client` package.
 
-## Changing the strategy
+### Reopen a saved Run
 
-Each file in `playbook/strategies/` is plain Python: a typed `StrategyParams` class and
-a recipe. Edit the defaults (instrument, bar frequency, indicator periods) and check it
-locally before running:
-
-```bash
-uv run tradepose strategy check rsi_reversion
-```
-
-To add a strategy from a template:
+`run_backtest.py` saves each Run in this checkout's local state
+(`.tradepose/state.sqlite3`, not committed). List and reopen them without submitting
+new work:
 
 ```bash
-uv run tradepose strategy new my_strategy --template sma-crossover
+uv run python scripts/download_trades.py
 ```
-
-## How this repository was created
-
-A hand-written `pyproject.toml` that pins `tradepose-client==3.27.0` and
-`tradepose-models==2.28.0`, then:
 
 ```bash
-uv lock
-uv run tradepose init .
-uv run tradepose strategy new rsi_reversion --template rsi-reversion
-uv run tradepose strategy new sma_crossover --template sma-crossover
-uv run tradepose strategy new multi_timeframe --template multi-timeframe
+uv run python scripts/download_trades.py <RUN_ID> --output output/my_run.parquet
 ```
 
-Versions are pinned in `pyproject.toml` and `uv.lock` so the examples keep working;
-update both together when moving to a newer client release.
+`run_backtest.py` options: `--strategy sma_crossover`, `--year 2023`,
+`--output path.parquet`, `--timeout 600`, `--preview-only`.
+
+## What is in this repository
+
+| Path | Purpose |
+| --- | --- |
+| `playbook/strategies/` | Three template strategies: `rsi_reversion`, `sma_crossover`, `multi_timeframe`. |
+| `scripts/run_backtest.py` | Build an Experiment in code → preview → run → wait → save → write `trades.parquet`. |
+| `scripts/download_trades.py` | List saved Runs, or reopen one by Run ID and write its trades again. |
+| `scripts/plot_equity.py` | Cumulative pnl chart from a trades file. |
+| `sample/trades.parquet` | Trades from a real 2024 run of `rsi_reversion`. |
+| `docs/images/` | The screenshots in this README. |
+| `.github/workflows/check.yml` | Key-free CI: `tradepose doctor`, `strategy check`, and a local preview of every strategy. |
+
+Versions are pinned in `pyproject.toml` and `uv.lock`; update both together when moving
+to a newer client release. The workspace was created with `uv run tradepose init .` and
+`uv run tradepose strategy new <name> --template <template>`.
 
 ## License
 
