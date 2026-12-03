@@ -148,6 +148,26 @@ uv run python scripts/download_trades.py <RUN_ID> --output output/my_run.parquet
 `run_backtest.py` options: `--strategy sma_crossover`, `--year 2023`,
 `--output path.parquet`, `--timeout 600`, `--preview-only`.
 
+## Research built with TradePose
+
+[TradePose Research](https://research.tradepose.com) publishes studies that run the
+same Experiment, Run and trades workflow at scale. The reports below are drawn by
+TradePose's own report tooling from those trades; installing `tradepose-client` gives
+you the trades, not these report pages.
+
+[Market benchmarks for 22 instruments](https://research.tradepose.com/en/posts/market-benchmarks/?view=report) asks what simply holding a market earns:
+long and short day, week and month holds of 22 indexes, metals, commodities and
+currencies, 264 parameter sets in all, as the benchmark a strategy has to beat.
+
+[![Market benchmarks report: summary of 264 parameter sets and the total return of three selected sets from 2022 to 2026](https://raw.githubusercontent.com/codeotter0201/tradepose-examples/b55e9f4ff9baae37c342d3c97027b4d8cc00a92e/docs/images/09-research-benchmarks-summary.png)](https://research.tradepose.com/en/posts/market-benchmarks/?view=report)
+
+[![Market benchmarks report: yearly return of each US100 hold, long and short, by day, week and month](https://raw.githubusercontent.com/codeotter0201/tradepose-examples/b55e9f4ff9baae37c342d3c97027b4d8cc00a92e/docs/images/10-research-benchmarks-yearly.png)](https://research.tradepose.com/en/posts/market-benchmarks/?view=report)
+
+[Why price-only technical indicators are so hard to prove at short horizons](https://research.tradepose.com/en/posts/ohlcv-indicator-strategy-limits/)
+tests moving averages, MACD, RSI, SuperTrend and other common indicators on stock
+indexes and gold, with holds from minutes to days, and explains how large an edge each
+study could rule out.
+
 ## What is in this repository
 
 | Path | Purpose |
