@@ -29,3 +29,5 @@ jobs:
           done
       - name: Read the committed sample trades
         run: uv run python -c "import polars as pl; print(pl.read_parquet('sample/trades.parquet'))"
+      - name: Plot the sample equity curve
+        run: uv run python scripts/plot_equity.py sample/trades.parquet --output output/equity.png

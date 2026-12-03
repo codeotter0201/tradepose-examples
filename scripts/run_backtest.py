@@ -11,12 +11,13 @@ Run from the repository root. Credentials are read from `.env`
 import argparse
 from pathlib import Path
 
+import polars as pl
 from tradepose_client import Period, ResearchWorkspace
 from tradepose_client.strategy_catalog import StrategyCatalog
 
 SUMMARY_COLUMNS = [
-    "entry_time",
-    "exit_time",
+    pl.col("entry_time").dt.strftime("%Y-%m-%d %H:%M"),
+    pl.col("exit_time").dt.strftime("%Y-%m-%d %H:%M"),
     "direction",
     "entry_price",
     "exit_price",

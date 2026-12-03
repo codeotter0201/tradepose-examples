@@ -5,6 +5,7 @@ description = "Runnable examples for the TradePose Python client: submit a backt
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "matplotlib>=3.9",
     "tradepose-client==3.27.0",
     "tradepose-models==2.28.0",
 ]
