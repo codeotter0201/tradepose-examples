@@ -891,7 +891,7 @@ wheels = [
 
 [[package]]
 name = "tradepose-client"
-version = "3.27.1"
+version = "3.27.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock" },
@@ -908,9 +908,9 @@ dependencies = [
     { name = "tradepose-models" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7b/23/eb87054815718c2c209e7674f94983ef6fa7f5e8229b0ff7b6fede502c3f/tradepose_client-3.27.1.tar.gz", hash = "sha256:83a499e268030a6432c3896f3b39979939396a6a4417d11a4da60037333a978d", size = 855309, upload-time = "2026-12-03T08:44:46.58Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/9d/8d2ac1a82017d1473266d49d41916c53e8833ea6874e6e9c2bc1b4bb3b3c/tradepose_client-3.27.2.tar.gz", hash = "sha256:4b4762d366fb639346d8fc80b4e685860a016570f9179fc4f743133c734cd324", size = 820159, upload-time = "2026-12-03T09:22:36.774Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/b4/e8d845ed381ea8c382ab158483663b53e663257b1998e9a8d9698e328c47/tradepose_client-3.27.1-py3-none-any.whl", hash = "sha256:9b1b1a788145c36aaa6718580828f540b9773cd3049cd9df944505cf5f66c62b", size = 672241, upload-time = "2026-12-03T08:44:44.842Z" },
+    { url = "https://files.pythonhosted.org/packages/08/78/ceb134075fef2eca9822018ac9cc7f85ac6ba463873d7745d7d60e5599cf/tradepose_client-3.27.2-py3-none-any.whl", hash = "sha256:f31394dafbb611396bbd82cf98bc0ffe9ac3f5f680055eed0541ddbb7d92b4eb", size = 658915, upload-time = "2026-12-03T09:22:34.719Z" },
 ]
 
 [[package]]
@@ -926,7 +926,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.9" },
-    { name = "tradepose-client", specifier = "==3.27.1" },
+    { name = "tradepose-client", specifier = "==3.27.2" },
     { name = "tradepose-models", specifier = "==2.28.0" },
 ]
 
