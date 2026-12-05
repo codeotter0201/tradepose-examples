@@ -128,5 +128,5 @@ cannot prove that a strategy is profitable or free of every look-ahead mistake; 
 ## Letting an agent write it
 
 `uv run tradepose init . --agents claude,codex` installs agent skills, including
-`tradepose-strategy-authoring`, which documents this model in more depth (event
-calendars, multi-timeframe sources, shifted data columns and expression size limits).
+`tradepose-strategy-authoring`, which documents this model in more depth (platform
+datasets, multi-timeframe sources, shifted data columns and expression size limits).
